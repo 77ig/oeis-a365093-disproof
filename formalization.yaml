@@ -1,0 +1,28 @@
+version: "v0.4"
+project:
+  name: "Disproof of the Submultiplicativity Conjecture for OEIS A365093"
+  description: >-
+    Self-contained pure-Init Lean 4.35.0 kernel proof refuting the submultiplicativity conjecture a(m + n) <= a(m) * a(n) for OEIS A365093, certifying the finite counterexample m = n = 14 with a(14) = 47 and a(28) = 2447 > 47^2 = 2209.
+  authors:
+    - name: "77ig"
+      github: "77ig"
+  responsible_maintainers:
+    - name: "77ig"
+      github: "77ig"
+  license: "MIT"
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+  msc2020:
+    - "11A51"
+    - "11Y55"
+sources:
+  - title: "OEIS A365093: Least positive k with A365092(k) = n"
+    authors:
+      - name: "OEIS Contributors"
+    id: "https://oeis.org/A365093"
+    type: "web post"
+alignment:
+  - informal: "Counterexample m = n = 14 (a(14) = 47, a(28) = 2447 > 2209) refuting submultiplicativity of OEIS A365093"
+    formal: "a365093_submultiplicative_disproof"
