@@ -1,4 +1,6 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: "v0.4"
+
 project:
   name: "Disproof of the Submultiplicativity Conjecture for OEIS A365093"
   description: >-
@@ -6,10 +8,11 @@ project:
   authors:
     - name: "77ig"
       github: "77ig"
+  license: "MIT"
   responsible_maintainers:
     - name: "77ig"
       github: "77ig"
-  license: "MIT"
+
 classification:
   arxiv:
     - "math.NT"
@@ -17,12 +20,24 @@ classification:
   msc2020:
     - "11A51"
     - "11Y55"
+
 sources:
+  - title: "Counterexample m = n = 14 refuting submultiplicativity of OEIS A365093"
+    type: "original-proof"
+    relationship: "other"
   - title: "OEIS A365093: Least positive k with A365092(k) = n"
-    authors:
-      - name: "OEIS Contributors"
     id: "https://oeis.org/A365093"
     type: "web post"
-alignment:
-  - informal: "Counterexample m = n = 14 (a(14) = 47, a(28) = 2447 > 2209) refuting submultiplicativity of OEIS A365093"
-    formal: "a365093_submultiplicative_disproof"
+    relationship: "background"
+
+status:
+  scope: >-
+    Complete formal proof of a(14) = 47 and a(28) = 2447 > 47^2 = 2209 using only Init.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  review:
+    status: "self-assessed"
+    reviewers:
+      - "77ig"
+    notes: "Compiled cleanly under Lean 4.35.0 (Init only) and verified with leanchecker."
