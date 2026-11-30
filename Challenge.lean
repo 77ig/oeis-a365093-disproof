@@ -32,26 +32,27 @@ The conjecture asks whether `a365093 (m + n) ≤ a365093 m * a365093 n` for all
   else 0
 termination_by n
 decreasing_by
-  exact Nat.div_lt_self (by omega) (by omega)
+  exact Nat.div_lt_self h.2.1 h.1
 
 /-- Auxiliary bound `padicVal p n < n` for `p ≥ 2` and `n ≥ 1`, used for termination of `A365092`. -/
-public theorem padicVal_lt (p n : Nat) (hp : 2 ≤ p) (hn : 1 ≤ n) : padicVal p n < n := by
-  unfold padicVal
-  split
-  next h =>
-    have hdiv : n % p = 0 := by
-      have := h.2.2
-      simpa using this
-    have hle : p ≤ n := Nat.le_of_dvd (by omega) (Nat.dvd_of_mod_eq_zero hdiv)
-    have hq1 : 1 ≤ n / p := Nat.div_pos hle (by omega)
-    have hqlt : n / p < n := Nat.div_lt_self (by omega) (by omega)
-    have ih := padicVal_lt p (n / p) hp hq1
-    omega
-  next =>
-    omega
-termination_by n
-decreasing_by
-  exact Nat.div_lt_self (by omega) (by omega)
+public theorem padicVal_lt (p n : Nat) (hp : 2 ≤ p) (hn : 1 ≤ n) : padicVal p n < n :=
+  Nat.strongRecOn (motive := fun k => 1 ≤ k → padicVal p k < k) n
+    (fun k ih hk =>
+      (padicVal.eq_def p k).symm ▸
+        dite (p ≥ 2 ∧ k ≥ 1 ∧ (k % p == 0) = true)
+          (fun h =>
+            have hdiv : k % p = 0 := beq_iff_eq.mp h.2.2
+            have hle : p ≤ k := Nat.le_of_dvd hk (Nat.dvd_of_mod_eq_zero hdiv)
+            have hp0 : 0 < p := Nat.lt_trans (Nat.succ_pos 0) hp
+            have hq1 : 1 ≤ k / p := Nat.div_pos hle hp0
+            have hqlt : k / p < k := Nat.div_lt_self hk hp
+            have hrec : padicVal p (k / p) < k / p := ih (k / p) hqlt hq1
+            have hadd : 1 + padicVal p (k / p) ≤ k / p := Nat.add_comm (padicVal p (k / p)) 1 ▸ hrec
+            have hlt : 1 + padicVal p (k / p) < k := Nat.lt_of_le_of_lt hadd hqlt
+            (dif_pos h).symm ▸ hlt)
+          (fun h =>
+            (dif_neg h).symm ▸ hk))
+    hn
 
 /-- Sum of a bounded-domain function `f p` over `0 ≤ p ≤ k`. -/
 @[expose] public def sumUpTo : (k : Nat) → ((p : Nat) → p ≤ k → Nat) → Nat
@@ -71,22 +72,13 @@ decreasing_by
       else 0
 termination_by n => n
 decreasing_by
-  · have hp2 : 2 ≤ p := by
-      have h1 : isPrime p = true := by
-        cases h' : isPrime p <;> simp [h'] at _h
-        rfl
-      unfold isPrime at h1
-      simp only [Bool.and_eq_true, decide_eq_true_eq] at h1
-      exact h1.1
-    omega
-  · have hp2 : 2 ≤ p := by
-      have h1 : isPrime p = true := by
-        cases h' : isPrime p <;> simp [h'] at _h
-        rfl
-      unfold isPrime at h1
-      simp only [Bool.and_eq_true, decide_eq_true_eq] at h1
-      exact h1.1
-    exact padicVal_lt p (n + 2) hp2 (by omega)
+  · exact Nat.lt_of_lt_of_le
+      (Nat.sub_lt (Nat.lt_trans (Nat.succ_pos 0)
+        (of_decide_eq_true (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp _h).1).1))
+        (Nat.succ_pos 0)) _hp
+  · exact padicVal_lt p (n + 2)
+      (of_decide_eq_true (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp _h).1).1)
+      (Nat.succ_pos (n + 1))
 
 /-- Well-ordering descent finding the least natural number satisfying `P` below a witness `n`. -/
 @[expose] public noncomputable def natInfGo (P : Nat → Prop) (n : Nat) (hn : P n) :
